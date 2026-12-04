@@ -38,7 +38,7 @@ outputs:
     value: ${{ handlers.callback.outputs.comments }}
 handlers:
   init:
-    uses: docker://guide-rails:5000/local/manual-approval:cbp75292-poc
+    uses: docker://020229604682.dkr.ecr.us-east-1.amazonaws.com/custom-jobs/manual-approval:7245b4d3ffb33dd7356eada857b3e99148291395
     command: /usr/local/bin/manual-approval
     args: --handler "init"
     env:
@@ -54,7 +54,7 @@ handlers:
       CALLBACK_TOKEN: ${{ callback.token }}
 
   callback:
-    uses: docker://guide-rails:5000/local/manual-approval:cbp75292-poc
+    uses: docker://020229604682.dkr.ecr.us-east-1.amazonaws.com/custom-jobs/manual-approval:7245b4d3ffb33dd7356eada857b3e99148291395
     command: /usr/local/bin/manual-approval
     args: --handler "callback"
     env:
@@ -64,7 +64,7 @@ handlers:
       DEBUG: ${{ inputs.debug }}
 
   cancel:
-    uses: docker://guide-rails:5000/local/manual-approval:cbp75292-poc
+    uses: docker://020229604682.dkr.ecr.us-east-1.amazonaws.com/custom-jobs/manual-approval:7245b4d3ffb33dd7356eada857b3e99148291395
     command: /usr/local/bin/manual-approval
     args: --handler "cancel"
     env:
