@@ -105,6 +105,16 @@ func (k *Config) init() error {
 		return err
 	}
 
+	// by default allowScheduling is false
+	allowSchedulingStr := os.Getenv("ALLOW_SCHEDULING")
+	if allowSchedulingStr == "" {
+		allowSchedulingStr = "false"
+	}
+	allowScheduling, err := strconv.ParseBool(allowSchedulingStr)
+	if err != nil {
+		return err
+	}
+
 	// callback.token is sensitive info, so not logging it
 	callbackToken := os.Getenv("CALLBACK_TOKEN")
 
@@ -115,6 +125,7 @@ func (k *Config) init() error {
 	body := map[string]interface{}{
 		"disallowLaunchByUser": disallowLaunchedByUser,
 		"notifyEligibleUsers":  notify,
+		"allowScheduling":      allowScheduling,
 	}
 
 	if approvers != "" {

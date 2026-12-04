@@ -21,6 +21,10 @@ inputs:
   approvalInputs:
     description: Inputs to be provided by the user when approving the manual approval request.
     required: false
+  allowScheduling:
+    description: If true, in a release run the approver may approve now and schedule the rest of the run for a later date and time (up to 15 days).
+    default: false
+    required: false
   debug:
     description: Set to true to enable debug logging.
     default: false
@@ -34,7 +38,7 @@ outputs:
     value: ${{ handlers.callback.outputs.comments }}
 handlers:
   init:
-    uses: docker://public.ecr.aws/l7o7z1g8/custom-jobs/manual-approval:${{ file.scm.sha }}
+    uses: docker://guide-rails:5000/local/manual-approval:cbp75292-poc
     command: /usr/local/bin/manual-approval
     args: --handler "init"
     env:
@@ -43,13 +47,14 @@ handlers:
       DISALLOW_LAUNCHED_BY_USER: ${{inputs.disallowLaunchByUser}}
       NOTIFY_ALL_ELIGIBLE_USERS: ${{inputs.notifyAllEligibleUsers}}
       INPUTS: ${{inputs.approvalInputs}}
+      ALLOW_SCHEDULING: ${{inputs.allowScheduling}}
       API_TOKEN: ${{ cloudbees.api.token }}
       URL: ${{ cloudbees.api.url }}
       DEBUG: ${{ inputs.debug }}
       CALLBACK_TOKEN: ${{ callback.token }}
 
   callback:
-    uses: docker://public.ecr.aws/l7o7z1g8/custom-jobs/manual-approval:${{ file.scm.sha }}
+    uses: docker://guide-rails:5000/local/manual-approval:cbp75292-poc
     command: /usr/local/bin/manual-approval
     args: --handler "callback"
     env:
@@ -59,7 +64,7 @@ handlers:
       DEBUG: ${{ inputs.debug }}
 
   cancel:
-    uses: docker://public.ecr.aws/l7o7z1g8/custom-jobs/manual-approval:${{ file.scm.sha }}
+    uses: docker://guide-rails:5000/local/manual-approval:cbp75292-poc
     command: /usr/local/bin/manual-approval
     args: --handler "cancel"
     env:
