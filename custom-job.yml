@@ -21,6 +21,10 @@ inputs:
   approvalInputs:
     description: Inputs to be provided by the user when approving the manual approval request.
     required: false
+  allowScheduling:
+    description: If true, in a release run the approver may approve now and schedule the rest of the run for later.
+    default: false
+    required: false
   debug:
     description: Set to true to enable debug logging.
     default: false
@@ -43,6 +47,7 @@ handlers:
       DISALLOW_LAUNCHED_BY_USER: ${{inputs.disallowLaunchByUser}}
       NOTIFY_ALL_ELIGIBLE_USERS: ${{inputs.notifyAllEligibleUsers}}
       INPUTS: ${{inputs.approvalInputs}}
+      ALLOW_SCHEDULING: ${{inputs.allowScheduling}}
       API_TOKEN: ${{ cloudbees.api.token }}
       URL: ${{ cloudbees.api.url }}
       DEBUG: ${{ inputs.debug }}

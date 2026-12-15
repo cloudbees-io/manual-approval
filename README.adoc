@@ -17,6 +17,11 @@ Refer to the link:https://docs.cloudbees.com/docs/cloudbees-platform/latest/work
 .^| Required?
 .^| Description
 
+.^| `allowScheduling`
+.^| Boolean
+.^| No
+| When set to true in a release run, the approver may approve now and schedule the resume of the rest of the run for a later time (up to 15 days ahead). Default value is `false`.
+
 .^| `approvalInputs`
 .^| String, Boolean, Choice, Number
 .^| No
