@@ -105,6 +105,16 @@ func (k *Config) init() error {
 		return err
 	}
 
+	// by default allowScheduling is false
+	allowSchedulingStr := os.Getenv("ALLOW_SCHEDULING")
+	if allowSchedulingStr == "" {
+		allowSchedulingStr = "false"
+	}
+	allowScheduling, err := strconv.ParseBool(allowSchedulingStr)
+	if err != nil {
+		return err
+	}
+
 	// callback.token is sensitive info, so not logging it
 	callbackToken := os.Getenv("CALLBACK_TOKEN")
 
@@ -131,6 +141,11 @@ func (k *Config) init() error {
 
 	if inputs != "" {
 		body["approvalInputs"] = inputs
+	}
+
+	// sent only when enabled, so requests without the input are unchanged
+	if allowScheduling {
+		body["allowScheduling"] = true
 	}
 
 	resp, err := k.post("/v1/workflows/approval", body)

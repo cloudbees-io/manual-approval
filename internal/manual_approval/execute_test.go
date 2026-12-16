@@ -112,6 +112,7 @@ func Test_init(t *testing.T) {
 				require.Equal(t, instructionsInput, req["instructions"].(string))
 				require.Equal(t, false, req["disallowLaunchByUser"].(bool))
 				require.Equal(t, false, req["notifyEligibleUsers"].(bool))
+				require.NotContains(t, req, "allowScheduling")
 			},
 			respGenFunc: func() (*http.Response, error) {
 				return &http.Response{
@@ -312,6 +313,40 @@ func Test_init(t *testing.T) {
 				"APPROVERS":                 "123,user@mail.com",
 				"INSTRUCTIONS":              instructionsInput,
 				"NOTIFY_ALL_ELIGIBLE_USERS": "invalid boolean",
+			},
+			output: nil,
+			err:    "strconv.ParseBool: parsing \"invalid boolean\": invalid syntax",
+		},
+		{
+			name: "success with allowScheduling",
+			reqCheckFunc: func(req map[string]interface{}) {
+				require.Equal(t, true, req["allowScheduling"])
+			},
+			respGenFunc: func() (*http.Response, error) {
+				return &http.Response{
+					StatusCode: 200,
+					Status:     "200 OK",
+					Body:       io.NopCloser(bytes.NewBufferString(`{"approvers":[{"userName": "testUserName", "userId": "123", "email": "user@mail.com"}]}`)),
+				}, nil
+			},
+			env: map[string]string{
+				"URL":              "http://test.com",
+				"API_TOKEN":        "test",
+				"CLOUDBEES_STATUS": "/tmp/test-status-out",
+				"ALLOW_SCHEDULING": "true",
+			},
+			output: []string{
+				"Waiting for approval from one of the following: testUserName\n",
+			},
+			err: "",
+		},
+		{
+			name: "failure with invalid allowScheduling",
+			env: map[string]string{
+				"URL":              "http://test.com",
+				"API_TOKEN":        "test",
+				"CLOUDBEES_STATUS": "/tmp/test-status-out",
+				"ALLOW_SCHEDULING": "invalid boolean",
 			},
 			output: nil,
 			err:    "strconv.ParseBool: parsing \"invalid boolean\": invalid syntax",
